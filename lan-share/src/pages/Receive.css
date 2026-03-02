@@ -1,0 +1,138 @@
+.receive-settings {
+    margin-bottom: var(--spacing-6);
+}
+
+.settings-banner-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-4) var(--spacing-6);
+}
+
+.banner-info {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+}
+
+.banner-title {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 2px;
+}
+
+.incoming-requests h3 {
+    margin-bottom: var(--spacing-4);
+    font-size: 1.125rem;
+    color: var(--color-text-primary);
+}
+
+.request-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: var(--spacing-6);
+}
+
+.request-header {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.sender-info {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+}
+
+.sender-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-surface-hover);
+}
+
+.sender-name {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    margin-bottom: 2px;
+}
+
+.sender-meta {
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+    margin: 0;
+}
+
+.request-content {
+    padding-top: var(--spacing-4);
+}
+
+.files-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: var(--spacing-3);
+    border-bottom: 1px solid var(--color-border-subtle);
+    margin-bottom: var(--spacing-3);
+    font-size: 0.875rem;
+}
+
+.files-count {
+    font-weight: 500;
+}
+
+.files-size {
+    color: var(--color-text-secondary);
+}
+
+.request-files-preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+}
+
+.request-files-preview li {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+}
+
+.truncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.italic {
+    font-style: italic;
+}
+
+.text-primary {
+    color: var(--color-primary-500);
+}
+
+.text-primary-300 {
+    color: var(--color-primary-400);
+}
+
+.folder-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-4);
+    background-color: var(--color-surface-hover);
+    border-radius: var(--radius-md);
+}
+
+.request-actions {
+    display: flex;
+    gap: var(--spacing-4);
+    background-color: transparent;
+    padding-top: 0;
+}
