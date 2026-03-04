@@ -84,9 +84,20 @@ def update_last_accessed(db: Session, file_id: int) -> Optional[FileRecord]:
 
 
 def delete(db: Session, file_id: int) -> bool:
-    """Delete a file record."""
+    """Delete a file record and all its related share links."""
+    from backend.crud import share_link as share_link_crud
+    
     file_record = get_by_id(db, file_id)
     if file_record:
+        # First, delete all share links that reference this file record
+        share_links = db.query(share_link_crud.ShareLink).filter(
+            share_link_crud.ShareLink.file_record_id == file_id
+        ).all()
+        
+        for share_link in share_links:
+            db.delete(share_link)
+        
+        # Now delete the file record
         db.delete(file_record)
         db.commit()
         return True

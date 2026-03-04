@@ -19,3 +19,11 @@ def create(db: Session, obj: UploadSession) -> UploadSession:
     db.commit()
     db.refresh(obj)
     return obj
+
+
+def get_finalized_sessions_by_filename(db: Session, filename: str):
+    """Get all finalized upload sessions matching the filename."""
+    return db.query(UploadSession).filter(
+        UploadSession.filename == filename,
+        UploadSession.is_finalized == True
+    ).all()

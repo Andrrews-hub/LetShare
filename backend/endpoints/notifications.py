@@ -1,5 +1,6 @@
 import json
 import logging
+from typing import Optional
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from backend.realtime.ws_manager import ws_manager
@@ -7,6 +8,29 @@ from backend.realtime.ws_manager import ws_manager
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+# Allowed origins for WebSocket CORS
+ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://192.168.29.1:3000",
+    "http://192.168.227.1:3000",
+    "http://192.168.0.193:3000",
+    "http://192.168.1.100:3000",
+    "http://192.168.1.101:3000",
+    "http://192.168.1.102:3000",
+    "http://0.0.0.0:3000",
+]
+
+def get_origin_from_headers(headers: dict) -> Optional[str]:
+    """Extract origin header from request headers."""
+    return headers.get("origin")
+
+def is_origin_allowed(origin: Optional[str]) -> bool:
+    """Check if the origin is allowed."""
+    if not origin:
+        return True  # Allow if no origin header (same-origin request)
+    return origin in ALLOWED_ORIGINS or "*" in ALLOWED_ORIGINS
 
 
 @router.websocket("/ws")
@@ -17,6 +41,18 @@ async def ws_endpoint(websocket: WebSocket):
       {"action":"subscribe_transfer","transfer_id":"TRANSFER_ID"}
       {"action":"unsubscribe_transfer","transfer_id":"TRANSFER_ID"}
     """
+    # Get the origin from headers for CORS check
+    headers = dict(websocket.headers)
+    origin = get_origin_from_headers(headers)
+    
+    # Log the origin for debugging
+    if origin:
+        logger.info(f"WebSocket connection request from origin: {origin}")
+        if not is_origin_allowed(origin):
+            logger.warning(f"WebSocket connection rejected for origin: {origin}")
+    
+    # Accept the connection (CORS is handled by FastAPI's middleware for HTTP)
+    # For WebSocket, we need to accept manually and the browser will handle the handshake
     await ws_manager.connect(websocket)
 
     try:

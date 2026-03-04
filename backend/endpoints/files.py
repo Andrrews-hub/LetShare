@@ -220,6 +220,9 @@ def search_files(payload: FileSearchQuery, db: Session = Depends(get_db)):
 @router.get("/download/{file_id}")
 def download_file(file_id: int, db: Session = Depends(get_db)):
     """Download a file by ID."""
+    from backend.crud import upload as upload_crud
+    from backend.crud import transfer as transfer_crud
+    
     file_record = file_crud.get_by_id(db, file_id)
     if not file_record:
         raise HTTPException(status_code=404, detail="File not found")
@@ -232,11 +235,34 @@ def download_file(file_id: int, db: Session = Depends(get_db)):
     if not device:
         raise HTTPException(status_code=404, detail="Device not found")
     
-    # Construct the file path: storage/devices/{device_id}/{relative_path}
+    # First, try the device storage path: storage/devices/{device_id}/{relative_path}
     storage_base = Path("storage") / "devices" / str(device.id)
-    file_path = storage_base / file_record.relative_path if file_record.relative_path else storage_base / file_record.filename
+    # Strip leading slash from relative_path to avoid creating absolute paths on Windows
+    relative_path = file_record.relative_path.lstrip('/') if file_record.relative_path else None
+    file_path = storage_base / relative_path if relative_path else storage_base / file_record.filename
     
-    if not file_path.exists():
+    file_found = file_path.exists()
+    
+    # If not found in device storage, try transfer storage
+    if not file_found:
+        # Look for the file in transfer storage by searching upload sessions
+        sessions = upload_crud.get_finalized_sessions_by_filename(db, file_record.filename)
+        
+        for session in sessions:
+            # Get the transfer to build the path
+            transfer = transfer_crud.get_by_id(db, session.transfer_id)
+            if not transfer:
+                continue
+            
+            # Check transfer storage path: storage/transfers/{transfer_id}/{session_id}/final/{filename}
+            transfer_storage_path = Path("storage") / "transfers" / transfer.transfer_id / session.session_id / "final" / session.filename
+            
+            if transfer_storage_path.exists():
+                file_path = transfer_storage_path
+                file_found = True
+                break
+    
+    if not file_found:
         raise HTTPException(status_code=404, detail="File not found on disk")
     
     # Update last accessed time

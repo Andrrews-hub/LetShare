@@ -38,8 +38,18 @@ def register_middleware(app: FastAPI) -> None:
     # Default origins list with common development origins
     default_origins = [
         "http://localhost:3000",
+        "http://localhost:3001",
         "http://127.0.0.1:3000",
+        "http://127.0.0.1:3001",
         "http://192.168.29.1:3000",
+        "http://192.168.227.1:3000",
+        "http://192.168.0.193:3000",
+        "http://192.168.1.100:3000",
+        "http://192.168.1.101:3000",
+        "http://192.168.1.102:3000",
+        "http://0.0.0.0:3000",
+        "ws://localhost:3000",
+        "ws://127.0.0.1:3000",
     ]
     
     # Parse CORS_ORIGINS from environment
@@ -57,7 +67,7 @@ def register_middleware(app: FastAPI) -> None:
     
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=origins_list,
+        allow_origins=["*"],  # Allow all origins for development
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],

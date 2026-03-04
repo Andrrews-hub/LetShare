@@ -33,9 +33,11 @@ class WebSocketManager {
     this.isConnecting = true;
 
     try {
+      // Create WebSocket instance first
       this.ws = new WebSocket(this.wsUrl);
-
-      this.ws.onopen = () => {
+      
+      // Define open handler
+      const onOpen = () => {
         console.log('WebSocket connected');
         this.isConnecting = false;
         this.reconnectAttempts = 0;
@@ -50,7 +52,8 @@ class WebSocketManager {
         });
       };
 
-      this.ws.onmessage = (event) => {
+      // Define message handler
+      const onMessage = (event: MessageEvent) => {
         try {
           const message = JSON.parse(event.data) as WebSocketEvent;
           this.handleMessage(message);
@@ -59,16 +62,27 @@ class WebSocketManager {
         }
       };
 
-      this.ws.onclose = () => {
+      // Define close handler
+      const onClose = () => {
         console.log('WebSocket disconnected');
         this.isConnecting = false;
         this.attemptReconnect();
       };
 
-      this.ws.onerror = (error) => {
+      // Define error handler
+      const onError = (error: Event) => {
         console.error('WebSocket error:', error);
+        console.error('WebSocket URL:', this.wsUrl);
+        console.error('Ready state:', this.ws?.readyState);
         this.isConnecting = false;
       };
+
+      // Attach all event handlers BEFORE any events can fire
+      this.ws.onopen = onOpen;
+      this.ws.onmessage = onMessage;
+      this.ws.onclose = onClose;
+      this.ws.onerror = onError;
+      
     } catch (error) {
       console.error('Failed to create WebSocket:', error);
       this.isConnecting = false;
